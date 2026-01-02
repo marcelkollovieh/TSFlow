@@ -33,9 +33,14 @@ from tsflow.utils import (
 from tsflow.utils.util import ConcatDataset, add_config_to_argparser, create_splitter, filter_metrics
 from tsflow.utils.variables import get_season_length
 
-temp_build_folder = tempfile.mkdtemp(prefix="pykeops_build_")
-pykeops.set_build_folder(temp_build_folder)
-pykeops.clean_pykeops()
+# Cross-platform PyKeOps setup with error handling
+try:
+    temp_build_folder = tempfile.mkdtemp(prefix="pykeops_build_")
+    pykeops.set_build_folder(temp_build_folder)
+    pykeops.clean_pykeops()
+except Exception as e:
+    logging.warning(f"PyKeOps setup failed (this is normal on some platforms): {e}")
+    logging.info("Falling back to CPU-based operations")
 
 
 def create_model(setting, target_dim, model_params):

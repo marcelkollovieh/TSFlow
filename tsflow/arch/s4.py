@@ -58,6 +58,21 @@ try:  # Try pykeops
     has_pykeops = True
     log.info("Pykeops installation found.")
 
+    # Cross-platform GPU detection for PyKeOps
+    def _get_pykeops_backend():
+        """Detect available backend for PyKeOps (GPU or CPU).
+
+        Returns "GPU" if CUDA is available, otherwise "CPU".
+        Works across Windows, macOS, and Linux.
+        """
+        if torch.cuda.is_available():
+            return "GPU"
+        else:
+            log.info("CUDA not available, PyKeOps will use CPU backend")
+            return "CPU"
+
+    _pykeops_backend = _get_pykeops_backend()
+
     def _broadcast_dims(*tensors):
         max_dim = max([len(tensor.shape) for tensor in tensors])
         tensors = [tensor.view((1,) * (max_dim - len(tensor.shape)) + tensor.shape) for tensor in tensors]
@@ -84,7 +99,7 @@ try:  # Try pykeops
         z = _c2r(z)
         w = _c2r(w)
 
-        r = 2 * cauchy_mult(v, z, w, backend="GPU")
+        r = 2 * cauchy_mult(v, z, w, backend=_pykeops_backend)
         return _r2c(r)
 
     def log_vandermonde(v, x, L):
@@ -106,7 +121,7 @@ try:  # Try pykeops
         x = _c2r(x)
         l = _c2r(l)
 
-        r = vandermonde_mult(v, x, l, backend="GPU")
+        r = vandermonde_mult(v, x, l, backend=_pykeops_backend)
         return 2 * _r2c(r).real
 
     def log_vandermonde_transpose(u, v, x, L):
@@ -139,7 +154,7 @@ try:  # Try pykeops
         x = _c2r(x)
         l = _c2r(l)
 
-        r = vandermonde_mult(u, v, x, l, backend="GPU")
+        r = vandermonde_mult(u, v, x, l, backend=_pykeops_backend)
         return _r2c(r)
 
 except ImportError:
